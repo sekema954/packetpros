@@ -102,17 +102,24 @@ export const Contact = () => {
       }
 
       // Check GHL webhook status returned by backend.
-      if (result.webhookTriggered === true) {
-        console.log(
-          '[CONTACT] GHL webhook triggered successfully.'
+      console.log('[CONTACT API RESPONSE]', result)
+      if (result.webhookTriggered !== true) {
+        console.error(
+          '[CONTACT] GoHighLevel webhook failed.'
         )
-      } else {
-        console.warn(
-          '[CONTACT] Message saved, but GHL webhook was not confirmed.'
+
+        setError(
+          'Your message was saved, but email notification ' +
+          'could not be confirmed. Please do not resubmit.'
         )
+
+        return
       }
 
-      // Show success because the inquiry was saved.
+      console.log(
+        '[CONTACT] GoHighLevel webhook accepted.'
+      )
+
       form.reset()
       setSubmitted(true)
 
