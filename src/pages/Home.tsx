@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import WhyPacketPros from '../sections/whypacketPros'
 import About from '../sections/About'
 import { Book } from 'lucide-react';
+import bg_image from '../assets/images/home_background.avif';
 const VIDEO_URL =
-  'https://storage.googleapis.com/video_bucket_20/C0523_6.mp4'
+//video needs to be compressed
+  'https://storage.googleapis.com/video_bucket_20/compressed_video.mp4'
 
 export function Icon({
   type,
@@ -153,8 +155,7 @@ export const Home = () => {
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{
-            backgroundImage:
-              "url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2200&q=85')",
+            backgroundImage: `url(${bg_image})`,
           }}
         />
 

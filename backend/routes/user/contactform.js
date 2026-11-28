@@ -22,9 +22,20 @@ const MAX_MESSAGE_LENGTH = 5000;
 // ======================================================
 
 async function sendToHighLevel(contact) {
-  if (!HIGHLEVEL_CONTACT_WEBHOOK_URL) {
+  const webhookUrl =
+    process.env.HIGHLEVEL_CONTACT_WEBHOOK_URL?.trim();
+
+  console.log("[GHL] Starting webhook request");
+
+  console.log("[GHL] Environment check:", {
+    webhookConfigured: Boolean(webhookUrl),
+    fetchAvailable: typeof fetch === "function",
+    nodeVersion: process.version,
+  });
+
+  if (!webhookUrl) {
     throw new Error(
-      "HIGHLEVEL_CONTACT_WEBHOOK_URL is not configured."
+      "HIGHLEVEL_CONTACT_WEBHOOK_URL is missing."
     );
   }
 
@@ -39,9 +50,13 @@ async function sendToHighLevel(contact) {
     submittedAt: new Date().toISOString(),
   };
 
-  const response = await fetch(
-    HIGHLEVEL_CONTACT_WEBHOOK_URL,
-    {
+  console.log("[GHL] Sending payload:", {
+    submissionId: payload.contactId,
+    fields: Object.keys(payload),
+  });
+
+  try {
+    const response = await fetch(webhookUrl, {
       method: "POST",
 
       headers: {
@@ -52,35 +67,39 @@ async function sendToHighLevel(contact) {
       body: JSON.stringify(payload),
 
       signal: AbortSignal.timeout(15000),
-    }
-  );
-
-  const text = await response.text();
-
-  let data = {};
-
-  try {
-    data = text ? JSON.parse(text) : {};
-  } catch {
-    data = { rawResponse: text };
-  }
-
-  if (!response.ok) {
-    console.error("[CONTACT WEBHOOK FAILED]", {
-      status: response.status,
     });
 
-    throw new Error(
-      `HighLevel webhook failed (${response.status}).`
-    );
+    const responseText = await response.text();
+
+    console.log("[GHL] Response:", {
+      status: response.status,
+      statusText: response.statusText,
+      success: response.ok,
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        `GHL returned HTTP ${response.status}`
+      );
+    }
+
+    console.log("[GHL] Webhook accepted successfully");
+
+    return {
+      success: true,
+      status: response.status,
+      response: responseText,
+    };
+
+  } catch (error) {
+    console.error("[GHL] Webhook error:", {
+      name: error.name,
+      message: error.message,
+      cause: error.cause?.code,
+    });
+
+    throw error;
   }
-
-  console.log("[CONTACT WEBHOOK SUCCESS]", {
-    submissionId: contact._id.toString(),
-    status: response.status,
-  });
-
-  return data;
 }
 
 // ======================================================
