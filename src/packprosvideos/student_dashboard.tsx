@@ -69,8 +69,8 @@ const formatProductPrice = (product: StoreProduct) => {
 
 // These are the GoHighLevel payment/checkout product IDs, not membership
 // course IDs. They must match the IDs validated by the backend webhook.
-const CHECKOUT_BEGINNER_PRODUCT_ID = '6acb9be8c0e70c7fefb73dc2'
-const CHECKOUT_ADVANCED_PRODUCT_ID = '6acd43bcc0e70c7fefb741cb'
+const CHECKOUT_BEGINNER_PRODUCT_ID ='6af27a5803c375ed645fe801'
+const CHECKOUT_ADVANCED_PRODUCT_ID ='6af279eed4cfb789aef22b4e'
 
 //const LOCATION_ID = 'CEmPERpihL9Qy3FoDjad'
 
@@ -86,9 +86,10 @@ const ADVANCED_PRODUCT_ID =
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=85'
 
-// IMPORTANT: This must be the student-facing membership portal URL.
-// Never use a /view=manager URL here. Leave blank until configured.
-const STUDENT_PORTAL_URL = 'https://packetpros.app.clientclub.net/'
+// Student-facing membership portal page where purchased courses live.
+// This is the same link students receive by email when they register.
+// Never use a /view=manager URL here.
+const STUDENT_PORTAL_URL = 'https://packetpros.app.clientclub.net/courses/my-courses'
 
 // Optional per-course GHL links (for example a direct link to each course in
 // the membership portal). Any course left blank falls back to
@@ -224,6 +225,11 @@ export const PacketPros = () => {
   const [checkoutLoading, setCheckoutLoading] = useState<'beginner' | 'advanced' | null>(null)
   const [accessMessage, setAccessMessage] = useState('')
 
+  // Course the user just paid for and we are still waiting to see enrolled.
+  const [pendingCourseKey, setPendingCourseKey] = useState<string | null>(
+    () => coursePendingStore.get()
+  )
+
   const [oldPassword, setOldPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -335,6 +341,7 @@ export const PacketPros = () => {
           Accept: 'application/json',
           Authorization: `Bearer ${token}`,
         },
+        cache: 'no-store',
       })
 
       if (!response.ok) {
@@ -370,6 +377,8 @@ export const PacketPros = () => {
       const pendingCourse = coursePendingStore.get()
       if (pendingCourse && keys.includes(pendingCourse)) {
         coursePendingStore.clear()
+        setPendingCourseKey(null)
+        setAccessMessage('Payment confirmed! Your course is ready. Click "Study now" to begin.')
       }
     } catch (error) {
       setEnrolledCourseKeys([])
@@ -404,6 +413,7 @@ export const PacketPros = () => {
     const id = window.setInterval(() => {
       if (!coursePendingStore.get() || tries >= SHOP_POLL_MAX_TRIES) {
         coursePendingStore.clear()
+        setPendingCourseKey(null)
         window.clearInterval(id)
         return
       }
@@ -729,7 +739,7 @@ export const PacketPros = () => {
   }
 
   const renderCourseAction = (course: CourseCard) => {
-    if (enrollmentsLoading) {
+    if (enrollmentsLoading && !hasCourseAccess(course)) {
       return (
         <span className="text-[10px] text-[#91869C]">Checking access...</span>
       )
@@ -743,15 +753,26 @@ export const PacketPros = () => {
       )
     }
 
+    // Purchased: the Purchase button is replaced by a green Study now button.
     if (hasCourseAccess(course)) {
       return (
         <button
           type="button"
           onClick={() => openCourse(course)}
-          className="flex items-center gap-2 text-[10px] font-bold text-emerald-300 hover:text-white"
+          className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-[10px] font-bold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
         >
           Study now <Icon name="arrow" size={13} />
         </button>
+      )
+    }
+
+    // Returned from checkout, waiting for the payment webhook to enroll.
+    if (course.courseKey && pendingCourseKey === course.courseKey) {
+      return (
+        <span className="inline-flex items-center gap-2 text-[10px] font-bold text-amber-200">
+          <span className="h-3 w-3 animate-spin rounded-full border-2 border-amber-200/30 border-t-amber-200" />
+          Confirming payment...
+        </span>
       )
     }
 

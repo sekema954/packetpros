@@ -154,9 +154,9 @@ const HIGHLEVEL_ADVANCED_CHECKOUT_URL =
 const COURSES = {
   beginner: {
     courseId: "a3dc430d-234d-47e7-ba3d-781c8cae6560",
-    productId: "6acb9be8c0e70c7fefb73dc2",
+    productId: "6af27a5803c375ed645fe801",
     name: "Beginner Network Engineering",
-    expectedAmount: 0,
+    expectedAmount: 1,
     currency: "usd",
     sourceId: HIGHLEVEL_BEGINNER_SOURCE_ID,
     checkoutUrl: HIGHLEVEL_BEGINNER_CHECKOUT_URL,
@@ -164,9 +164,9 @@ const COURSES = {
 
   advanced: {
     courseId: "95697c98-ace9-4c2e-a14e-45d1547061df",
-    productId: "6acd43bcc0e70c7fefb741cb",
+    productId: "6af279eed4cfb789aef22b4e",
     name: "Advanced Network Engineering",
-    expectedAmount: 0,
+    expectedAmount: 1,
     currency: "usd",
     sourceId: HIGHLEVEL_ADVANCED_SOURCE_ID,
     checkoutUrl: HIGHLEVEL_ADVANCED_CHECKOUT_URL,
@@ -698,6 +698,9 @@ router.post(
 
     try {
       const body = req.body || {};
+      const safeBody = { ...body };
+      delete safeBody.webhookSecret;
+      console.log("[WEBHOOK RAW BODY]", JSON.stringify(safeBody, null, 2));
 
       // Extract transaction ID.
       const transactionId = normalizeId(
@@ -732,11 +735,11 @@ router.post(
       const courseEntry = getCourseByProductId(productId);
 
       if (!courseEntry) {
-        return sendError(
-          res,
-          400,
-          "Unknown course product."
-        );
+        console.error("[WEBHOOK] Unknown product", {
+          received: productId,
+          expected: Object.values(COURSES).map((c) => c.productId),
+        });
+        return sendError(res, 400, `Unknown course product: "${productId}"`);
       }
 
       const [courseKey, course] = courseEntry;
