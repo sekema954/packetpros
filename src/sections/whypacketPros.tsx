@@ -1,6 +1,9 @@
-import React from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Icon } from '../pages/Home'
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Icon } from '../pages/Home';
+import career_focused from '../assets/images/career_focused.webp';
+import hands_on_labs from '../assets/images/hands_on_labs.webp';
+import background from '../assets/images/background.webp';
 
 const WhyPacketPros: React.FC = () => {
   const navigate = useNavigate()
@@ -12,7 +15,7 @@ const WhyPacketPros: React.FC = () => {
       text: 'Stop jumping between random tutorials. Follow a clear learning path that takes you from networking fundamentals to job-ready skills.',
       icon: 'roadmap',
       image:
-        'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=85',
+        background
     },
     {
       number: '02',
@@ -20,7 +23,7 @@ const WhyPacketPros: React.FC = () => {
       text: 'Build networks, configure devices, troubleshoot problems, and practice the same concepts you will encounter in real environments.',
       icon: 'lab',
       image:
-        'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85',
+        hands_on_labs
     },
     {
       number: '03',
@@ -28,7 +31,7 @@ const WhyPacketPros: React.FC = () => {
       text: 'Go beyond technical knowledge with resume guidance, interview preparation, and practical career coaching.',
       icon: 'career',
       image:
-        'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=85',
+        career_focused
     },
   ]
 
