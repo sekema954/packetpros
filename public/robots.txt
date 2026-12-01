@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Backend API
+Disallow: /api/
+
+# Administration
+Disallow: /crm
+Disallow: /dashboard
+
+# Authentication
+Disallow: /signin
+
+# Private Student Dashboard
+Disallow: /packetPros
+
+# XML Sitemap
+Sitemap: https://www.packetpros.org/sitemap.xml
