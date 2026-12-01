@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <!-- Homepage -->
+  <url>
+    <loc>https://www.packetpros.org/</loc>
+  </url>
+
+  <!-- PacketPros Academy -->
+  <url>
+    <loc>https://www.packetpros.org/academy</loc>
+  </url>
+
+  <!-- Community -->
+  <url>
+    <loc>https://www.packetpros.org/community</loc>
+  </url>
+
+  <!-- Learning Resources -->
+  <url>
+    <loc>https://www.packetpros.org/resources</loc>
+  </url>
+
+  <!-- About PacketPros -->
+  <url>
+    <loc>https://www.packetpros.org/about</loc>
+  </url>
+
+  <!-- Blog Articles -->
+  <url>
+    <loc>https://www.packetpros.org/blogs</loc>
+  </url>
+
+  <!-- Educational Videos -->
+  <url>
+    <loc>https://www.packetpros.org/videos</loc>
+  </url>
+
+  <!-- Contact -->
+  <url>
+    <loc>https://www.packetpros.org/contact</loc>
+  </url>
+
+  <!-- Enrollment -->
+  <url>
+    <loc>https://www.packetpros.org/enroll</loc>
+  </url>
+
+  <!-- Sign Up -->
+  <url>
+    <loc>https://www.packetpros.org/signup</loc>
+  </url>
+
+</urlset>
